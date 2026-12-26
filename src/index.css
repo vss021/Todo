@@ -1,3 +1,69 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  /* Colour tokens as "R G B" so Tailwind can apply opacity. */
+  :root {
+    color-scheme: dark;
+    --page: 23 40 66;
+    --panel: 0 0 0;
+    --ink: 255 255 255;
+    --muted: 174 184 199;
+    --danger: 252 165 165;
+    --field: 51 51 51;
+    --field-border: 140 140 140;
+    --tray: 209 213 219;
+    --focus: 125 211 252;
+
+    /* The task cards are pastel with dark text in both themes. */
+    --tray-ink: 17 24 39;
+    --tray-danger: 153 27 27;
+    --item: 204 190 215;
+    --item-done: 198 233 167;
+    --control: 249 250 251;
+    --control-hover: 229 231 235;
+    --accent: 21 128 61;
+    --accent-hover: 22 101 52;
+    --on-accent: 255 255 255;
+  }
+
+  [data-theme='light'] {
+    color-scheme: light;
+    --page: 214 226 242;
+    --panel: 255 255 255;
+    --ink: 23 40 66;
+    --muted: 71 85 105;
+    --danger: 185 28 28;
+    --field: 255 255 255;
+    --field-border: 107 114 128;
+    --tray: 229 231 235;
+    --focus: 29 78 216;
+  }
+
+  /* Keeps a focused control from scrolling to a stop behind the undo bar. */
+  html {
+    scroll-padding-bottom: 6rem;
+  }
+
+  :focus-visible {
+    outline: 3px solid rgb(var(--focus));
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* The tray is a light surface even in the dark theme, so controls on it follow suit. */
+  .tray-surface {
+    color-scheme: light;
+    --focus: 29 78 216;
+  }
+}

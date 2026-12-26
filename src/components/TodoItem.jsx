@@ -1,71 +1,69 @@
-import React, { useState } from 'react'
-import { useTodo } from '../contexts/Todo';
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { useTodoActions } from '../contexts/todoContext';
+import IconButton from './IconButton';
+import TodoEditor from './TodoEditor';
 
-function TodoItem({ todo }) {
-  const [isTodoEditable, setIsTodoEditable] = useState(false)
-  const [todoMsg, setTodoMsg] = useState(todo.todo)
-  const {updateTodo, deleteTodo, toggleComplete} = useTodo()
-  
+export default function TodoItem({ todo, leavesWhenToggled, onLeave }) {
+  const { updateTodo, deleteTodo, toggleComplete } = useTodoActions();
+  const [isEditing, setIsEditing] = useState(false);
+  const editButtonRef = useRef(null);
 
-  const editTodo = () => {
-    updateTodo(todo.id, {...todo, todo: todoMsg})
-    setIsTodoEditable(false)
-  }
-
-
-  const toggleCompleted = () => {
-    //console.log(todo.id);
-    toggleComplete(todo.id)
-  }
+  const closeEditor = () => {
+    // The Edit button has to be back on the page before it can take focus.
+    flushSync(() => setIsEditing(false));
+    editButtonRef.current?.focus();
+  };
 
   return (
-
-      <div
-          className={`flex border border-black/10 rounded-lg px-3 py-1.5 gap-x-3 shadow-sm shadow-white/50 duration-300  text-black ${
-              todo.completed ? "bg-[#c6e9a7]" : "bg-[#ccbed7]"
-          }`}
-      >
-          <input
+    <li
+      className={`flex items-center gap-x-2 rounded-lg px-3 py-1.5 shadow-sm transition-colors duration-300 ${
+        todo.completed ? 'bg-item-done' : 'bg-item'
+      }`}
+    >
+      {isEditing ? (
+        <TodoEditor
+          todo={todo}
+          onSave={(text) => {
+            updateTodo(todo.id, text);
+            closeEditor();
+          }}
+          onCancel={closeEditor}
+        />
+      ) : (
+        <>
+          <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-x-3">
+            <input
               type="checkbox"
-              className="cursor-pointer"
+              className="h-5 w-5 shrink-0 cursor-pointer accent-accent"
               checked={todo.completed}
-              onChange={toggleCompleted}
-          />
-
-          <input
-              type="text"
-              className={`border outline-none w-full bg-transparent rounded-lg ${
-                  isTodoEditable ? "border-black/10 px-2" : "border-transparent"
-              } ${todo.completed ? "line-through" : ""}`}
-              value={todoMsg}
-              onChange={(e) => setTodoMsg(e.target.value)}
-              readOnly={!isTodoEditable}
-          />
-          {/* Edit, Save Button */}
-          <button
-              className="inline-flex w-8 h-8 rounded-lg text-sm border border-black/10 justify-center
-               items-center bg-gray-50 hover:bg-gray-100 shrink-0 disabled:opacity-50"
-              
-               onClick={() => {
-                  if (todo.completed) return;
-
-                  if (isTodoEditable) {
-                      editTodo();
-                  } else setIsTodoEditable((prev) => !prev);
+              onChange={() => {
+                toggleComplete(todo.id);
+                if (leavesWhenToggled) onLeave();
               }}
-              disabled={todo.completed}
-          >
-              {isTodoEditable ? "📁" : "✏️"}
-          </button>
-          {/* Delete Todo Button */}
-          <button
-              className="inline-flex w-8 h-8 rounded-lg text-sm border border-black/10 justify-center items-center bg-gray-50 hover:bg-gray-100 shrink-0"
-              onClick={() => deleteTodo(todo.id)}
-          >
-              ❌
-          </button>
-      </div>
+            />
+            <span
+              className={`min-w-0 [overflow-wrap:anywhere] ${todo.completed ? 'line-through' : ''}`}
+            >
+              {todo.todo}
+            </span>
+          </label>
+          <IconButton
+            ref={editButtonRef}
+            label={`Edit ${todo.todo}`}
+            icon="✏️"
+            onClick={() => setIsEditing(true)}
+          />
+          <IconButton
+            label={`Delete ${todo.todo}`}
+            icon="❌"
+            onClick={() => {
+              deleteTodo(todo.id);
+              onLeave();
+            }}
+          />
+        </>
+      )}
+    </li>
   );
 }
-
-export default TodoItem;
